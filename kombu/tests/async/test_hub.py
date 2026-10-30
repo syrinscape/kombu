@@ -43,3 +43,17 @@ class test_Hub(Case):
 
     def tearDown(self):
         self.hub.close()
+
+    def test_closed_poller_ends_iteration(self):
+        class ClosedPoller(object):
+            def poll(self, timeout):
+                raise ValueError("closed poller")
+
+        poller = self.hub.poller
+        self.hub.poller = ClosedPoller()
+        self.hub.readers[1] = (lambda: None, ())
+        try:
+            self.assertEqual(list(self.hub.create_loop()), [])
+        finally:
+            self.hub.readers.clear()
+            self.hub.poller = poller

@@ -1,7 +1,9 @@
 from __future__ import absolute_import
 
-from kombu.async import hub as _hub
-from kombu.async.hub import Hub, get_event_loop, set_event_loop
+import importlib
+
+from kombu.asynchronous import hub as _hub
+from kombu.asynchronous.hub import Hub, get_event_loop, set_event_loop
 
 from kombu.tests.case import Case
 
@@ -13,6 +15,16 @@ class test_Utils(Case):
 
     def tearDown(self):
         set_event_loop(self._prev_loop)
+
+    def test_legacy_and_safe_names_share_event_loop_state(self):
+        legacy = importlib.import_module("kombu.async.hub")
+        self.assertIs(legacy, _hub)
+        hub = Hub()
+        try:
+            set_event_loop(hub)
+            self.assertIs(legacy.get_event_loop(), hub)
+        finally:
+            hub.close()
 
     def test_get_set_event_loop(self):
         set_event_loop(None)

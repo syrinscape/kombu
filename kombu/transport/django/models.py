@@ -3,7 +3,7 @@ from __future__ import absolute_import
 import django
 
 from django.db import models
-from django.utils.translation import ugettext_lazy as _
+from django.utils.translation import gettext_lazy as _
 
 from .managers import QueueManager, MessageManager
 
